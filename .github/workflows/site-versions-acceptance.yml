@@ -1,0 +1,31 @@
+name: Site versions acceptance (read-only)
+on:
+  push:
+    branches: [test/site-versions-20261218]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Test local site only
+        run: |
+          python3 -m http.server 8765 > /tmp/site.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
+          node tests/site-versions.cjs
+      - name: Screenshots for manual acceptance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-versions-previews
+          path: preview-*.png
+          if-no-files-found: ignore
