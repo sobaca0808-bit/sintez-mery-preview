@@ -1,0 +1,6 @@
+dist/
+.openai/hosting.json
+*.sqlite
+*.sqlite-*
+*.backup.json
+.env*
